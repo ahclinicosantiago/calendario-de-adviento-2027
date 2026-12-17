@@ -1,0 +1,233 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calendarios de Adviento 🎄</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 25px 15px;
+  min-height: 100vh;
+  text-align: center;
+  font-family: Georgia, serif;
+  color: white;
+  background: linear-gradient(140deg,#09291f,#17533b,#09291f);
+}
+
+h1 { color: #f5d78e; font-size: 34px; }
+
+.subtitle { color: #e7dfc8; }
+
+.tabs {
+  margin: 25px 0;
+}
+
+.tabs button {
+  padding: 13px 25px;
+  margin: 5px;
+  border: 2px solid #e8c879;
+  border-radius: 25px;
+  background: #a52e37;
+  color: white;
+  font-size: 17px;
+  cursor: pointer;
+}
+
+.tabs button.active {
+  background: #d7b66c;
+  color: #173c2c;
+}
+
+.calendar {
+  max-width: 700px;
+  margin: 25px auto;
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  gap: 12px;
+}
+
+.door {
+  min-height: 95px;
+  border: 2px solid #edcf86;
+  border-radius: 13px;
+  background: linear-gradient(145deg,#c23a43,#781c2b);
+  color: #ffe7a9;
+  font-size: 27px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: .25s;
+}
+
+.door:hover {
+  transform: scale(1.06);
+}
+
+.door.opened {
+  background: #d7b66c;
+  color: #173c2c;
+}
+
+.year {
+  display: none;
+}
+
+.year.active {
+  display: block;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #000c;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+}
+
+.modal-content {
+  background: #fff4dc;
+  color: #244333;
+  padding: 35px;
+  border-radius: 20px;
+  max-width: 380px;
+  width: 100%;
+}
+
+.modal-content h2 { color: #a52e37; }
+
+.close {
+  padding: 11px 25px;
+  background: #a52e37;
+  color: white;
+  border: none;
+  border-radius: 20px;
+  cursor: pointer;
+}
+
+footer {
+  margin-top: 40px;
+  color: #e8d8a9;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎄 Calendario de Adviento 🎄</h1>
+<p class="subtitle">Dos Navidades llenas de magia ✨</p>
+
+<div class="tabs">
+  <button class="active" onclick="showYear(2026,this)">
+    Navidad 2026
+  </button>
+  <button onclick="showYear(2027,this)">
+    Navidad 2027
+  </button>
+</div>
+
+<div id="year2026" class="year active">
+  <h2>❄️ Diciembre 2026 ❄️</h2>
+  <div class="calendar" id="calendar2026"></div>
+</div>
+
+<div id="year2027" class="year">
+  <h2>🌟 Diciembre 2027 🌟</h2>
+  <div class="calendar" id="calendar2027"></div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <h2 id="dayTitle"></h2>
+    <p id="surprise"></p>
+    <button class="close" onclick="closeModal()">Cerrar ❤️</button>
+  </div>
+</div>
+
+<footer>
+  ❄️ Hecho con amor y magia navideña ❄️
+  <p>¡Felices Navidades 2026 y 2027! 🎅</p>
+</footer>
+
+<script>
+const surprises = [
+"🎁 ¡Una sorpresa especial!",
+"🍫 ¡Un chocolate para ti!",
+"🎬 ¡Día de película navideña!",
+"🎵 ¡Escucha tu canción favorita!",
+"❤️ ¡Dile algo bonito a alguien!",
+"☕ ¡Una bebida calentita!",
+"🎄 ¡Decora tu habitación!",
+"🍪 ¡Hora de las galletas!",
+"📸 ¡Haz una foto bonita!",
+"✨ ¡Pide un deseo!",
+"🎅 ¡La Navidad se acerca!",
+"🎁 ¡Prepara un regalo!",
+"❄️ ¡Disfruta de tu día!",
+"🍬 ¡Algo dulce para ti!",
+"🎶 ¡Canta un villancico!",
+"💌 ¡Escribe una carta!",
+"🌟 ¡Piensa en algo bonito!",
+"🧸 ¡Día de descanso!",
+"🎄 ¡Ya casi es Navidad!",
+"🍿 ¡Noche de película!",
+"❤️ ¡Regala un abrazo!",
+"🎁 ¡Prepara los regalos!",
+"🎅 ¡Mañana es Nochebuena!",
+"🎄 ¡FELIZ NAVIDAD!"
+];
+
+function createCalendar(year) {
+  const calendar = document.getElementById("calendar"+year);
+
+  for(let i=1;i<=24;i++) {
+    const door = document.createElement("button");
+    door.className = "door";
+    door.textContent = i;
+
+    door.onclick = () => {
+      document.getElementById("dayTitle").textContent =
+        "🎄 "+i+" de diciembre de "+year;
+
+      document.getElementById("surprise").textContent =
+        surprises[i-1];
+
+      document.getElementById("modal").style.display = "flex";
+
+      door.classList.add("opened");
+      door.textContent = "🎁";
+    };
+
+    calendar.appendChild(door);
+  }
+}
+
+function showYear(year,button) {
+  document.querySelectorAll(".year").forEach(el =>
+    el.classList.remove("active")
+  );
+
+  document.getElementById("year"+year).classList.add("active");
+
+  document.querySelectorAll(".tabs button").forEach(el =>
+    el.classList.remove("active")
+  );
+
+  button.classList.add("active");
+}
+
+function closeModal() {
+  document.getElementById("modal").style.display = "none";
+}
+
+createCalendar(2026);
+createCalendar(2027);
+</script>
+
+</body>
+</html>
